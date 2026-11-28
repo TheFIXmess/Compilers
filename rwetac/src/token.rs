@@ -123,6 +123,10 @@ pub enum Token {
     Else,
     #[token("while")]
     While,
+    #[token("for")] // TODO: comments Vale
+    For,
+    #[token("do")]  //TODO: comments Vale
+    Do,
     #[token("int")]
     TInt,
     #[token("bool")]
@@ -177,5 +181,17 @@ mod tests {
     fn test_string_with_unicode_escape() {
         let tok = lex_one(r#""\u0041""#); // 'A'
         assert_eq!(tok, Token::StringLiteral("A".into()));
+    }
+
+    #[test] //TODO: comments Vale
+    fn test_for_keyword() {
+        let tok = lex_one("for");
+        assert_eq!(tok, Token::For);
+    }
+
+    #[test] //TODO: comments Vale
+    fn test_do_keyword() {
+        let tok = lex_one("do");
+        assert_eq!(tok, Token::Do);
     }
 }
