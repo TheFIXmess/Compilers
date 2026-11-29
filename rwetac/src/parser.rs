@@ -627,6 +627,44 @@ impl<'a> Parser<'a> {
         })
     }
 
+    fn parse_do_while(&mut self) -> PResult<Statement> {
+        let span_key_do = self.expect(Token::Do)?;
+        // let body = Box::new(self.parse_statement()?);
+        // I cannot use the function parse statement (like it does in parse_while) here because in parse statement it expects a ; after a } unless there is an else
+        let span_start = self.expect(Token::LBrace)?;
+        let block = self.parse_block()?;
+        let span_end = self.expect(Token::RBrace)?;
+
+        let kind = StatementKind::Compound(Block { stmts: block });
+        let body = Box::new(Statement {
+            kind,
+            span: span_start.merge(&span_end),
+        });
+
+        // Consume optional semicolon that lexer inserted after the } if the while keyword is on the next line
+        if *self.peek() == Token::Semicolon {
+            self.consume();
+        }
+        let span_key_while = self.expect(Token::While)?;
+        let guard = self.parse_expression(0)?;
+
+        let mut stmts = Vec::new();
+        stmts.push((*body).clone());
+
+        let kind = StatementKind::While { guard, body };
+        stmts.push(Statement {
+            kind,
+            span: span_key_while,
+        });
+
+        let kind = StatementKind::Compound(Block { stmts });
+
+        Ok(Statement {
+            kind,
+            span: span_key_do,
+        })
+    }
+
     /// Parses an expression using precedence climbing (Pratt parsing).
     ///
     /// `min_prec` is the minimum precedence level that the parsed expression must have.
