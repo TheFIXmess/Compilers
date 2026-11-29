@@ -630,12 +630,15 @@ impl<'a> Parser<'a> {
 
     fn parse_do_while(&mut self) -> PResult<Statement> {
         let span_key_do = self.expect(Token::Do)?;
-        // let body = Box::new(self.parse_statement()?);
-        // I cannot use the function parse statement (like it does in parse_while) here because in parse statement it expects a ; after a } unless there is an else
+
+        // Unlike parse_while(), we cannot use parse_statement() here
+        // because it expects a semicolon after } unless followed by else.
         let span_start = self.expect(Token::LBrace)?;
         let block = self.parse_block()?;
         let span_end = self.expect(Token::RBrace)?;
-        // Consume optional semicolon that lexer inserted after the } if the while keyword is on the next line
+
+        // Consume the optional semicolon inserted by the lexer
+        // if the while keyword is on the next line.
         if *self.peek() == Token::Semicolon {
             self.consume();
         }
@@ -651,10 +654,10 @@ impl<'a> Parser<'a> {
             span: span_start.merge(&span_end),
         };
 
-        // CLone the body so it can be runned once before a normal while
+        // Clone the body so it can be executed once before a normal while loop.
         stmts.push(body.clone());
 
-        // Create the while loop with the og body
+        // Create the while loop with the original body.
         let kind = StatementKind::While { guard, body : Box::new(body) };
         let while_stmt = Statement {
             kind,
@@ -662,7 +665,7 @@ impl<'a> Parser<'a> {
         };
         stmts.push(while_stmt);
 
-        // Create the compound of the body and while
+        // Create a compound statement containing the cloned body and the while loop.
         let kind = StatementKind::Compound(Block { stmts });
 
         Ok(Statement {
