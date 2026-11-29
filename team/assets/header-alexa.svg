@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 130" width="900" height="130" role="img" aria-label="Alexa: tests + report evidence">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe8d1"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#f3c47a"/>
+      <stop offset="1" stop-color="#c47a26"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="130" rx="20" fill="url(#g)"/>
+  <rect x="0" y="0" width="12" height="130" rx="6" fill="#f08c2e"/>
+  <g fill="#f08c2e" opacity="0.18">
+    <g transform="translate(760 38)"><ellipse cx="0" cy="10" rx="9" ry="7"/><circle cx="-9" cy="-2" r="3.5"/><circle cx="-3" cy="-7" r="3.5"/><circle cx="4" cy="-7" r="3.5"/><circle cx="10" cy="-2" r="3.5"/></g>
+    <g transform="translate(830 88) rotate(18)"><ellipse cx="0" cy="10" rx="9" ry="7"/><circle cx="-9" cy="-2" r="3.5"/><circle cx="-3" cy="-7" r="3.5"/><circle cx="4" cy="-7" r="3.5"/><circle cx="10" cy="-2" r="3.5"/></g>
+  </g>
+
+  <!-- black cat with toffee eyes -->
+  <g transform="translate(85 72)">
+    <path d="M-38 -18 L-32 -58 L-6 -34 Z" fill="#26222b"/>
+    <path d="M38 -18 L32 -58 L6 -34 Z" fill="#26222b"/>
+    <path d="M-32 -24 L-29 -47 L-14 -34 Z" fill="#7a4f63"/>
+    <path d="M32 -24 L29 -47 L14 -34 Z" fill="#7a4f63"/>
+    <circle cx="0" cy="0" r="40" fill="#26222b"/>
+    <!-- soft sheen -->
+    <ellipse cx="-12" cy="-26" rx="14" ry="6" fill="#ffffff" opacity="0.08"/>
+    <!-- toffee eyes -->
+    <ellipse cx="-15" cy="-4" rx="10" ry="10.5" fill="url(#eye)"/>
+    <ellipse cx="15" cy="-4" rx="10" ry="10.5" fill="url(#eye)"/>
+    <ellipse cx="-15" cy="-3" rx="3.2" ry="7.5" fill="#120f14"/>
+    <ellipse cx="15" cy="-3" rx="3.2" ry="7.5" fill="#120f14"/>
+    <circle cx="-12" cy="-8" r="2.4" fill="#ffffff"/>
+    <circle cx="18" cy="-8" r="2.4" fill="#ffffff"/>
+    <!-- nose + smile -->
+    <path d="M-4 9 L4 9 L0 14 Z" fill="#e58aa8"/>
+    <path d="M0 14 q-5 6 -9 1 M0 14 q5 6 9 1" stroke="#cfc4d8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- whiskers -->
+    <g stroke="#cfc4d8" stroke-width="1.8" stroke-linecap="round">
+      <line x1="-16" y1="12" x2="-46" y2="8"/><line x1="-16" y1="17" x2="-46" y2="20"/>
+      <line x1="16" y1="12" x2="46" y2="8"/><line x1="16" y1="17" x2="46" y2="20"/>
+    </g>
+  </g>
+
+  <text x="160" y="62" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="38" font-weight="700" fill="#f08c2e">Alexa</text>
+  <text x="162" y="96" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#5b4b8a">tests + report evidence</text>
+</svg>
