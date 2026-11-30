@@ -416,6 +416,7 @@ impl<'a> Parser<'a> {
             Token::If => self.parse_if(),
             Token::While => self.parse_while(),
             Token::Do => self.parse_do_while(),
+            Token::For => self.parse_for(), //TODO: Vale comments
             Token::Return => self.parse_return(),
             Token::Var(_) | Token::Int(_) => {
                 // could be assignment or declaration or prcedure call.
@@ -599,6 +600,132 @@ impl<'a> Parser<'a> {
         let kind = StatementKind::While { guard, body };
         Ok(Statement {
             kind,
+            span: span_key,
+        })
+    }
+
+    fn parse_for(&mut self) -> PResult<Statement> {
+        let span_key = self.expect(Token::For)?;
+
+        let start = if *self.peek() == Token::Semicolon {
+            self.consume();
+            None
+        } else if matches!(self.peek(), Token::Var(_)) && self.peek_n(1) == Token::Colon {
+            let start_tok = self.peek().clone();
+            let start_span = self.peek_span();
+            let stmt = self.parse_statement()?;
+            if !matches!(&stmt.kind, StatementKind::LocalDecl(_)) {
+                return Err(ParserError::UnexpectedToken(
+                    "for loop start must be a single variable declaration".to_string(),
+                    start_tok,
+                    start_span,
+                ));
+            }
+            Some(stmt)
+        } else {
+            return Err(ParserError::UnexpectedToken(
+                "for loop start must declare a new variable".to_string(),
+                self.peek().clone(),
+                self.peek_span(),
+            ));
+        };
+
+        if *self.peek() == Token::Semicolon {
+            return Err(ParserError::UnexpectedToken(
+                "a for loop needs a condition".to_string(),
+                self.peek().clone(),
+                self.peek_span(),
+            ));
+        }
+        let guard = self.parse_expression(0)?;
+        self.expect(Token::Semicolon)?;
+
+        let step = if *self.peek() == Token::LBrace {
+            None
+        } else {
+            if matches!(self.peek(), Token::Var(_)) && self.peek_n(1) == Token::Colon {
+                return Err(ParserError::UnexpectedToken(
+                    "for loop step must be an assignment, not a declaration".to_string(),
+                    self.peek().clone(),
+                    self.peek_span(),
+                ));
+            }
+
+            let lhs = self.parse_lvals()?;
+            if lhs.is_empty() {
+                return Err(ParserError::UnexpectedToken(
+                    "for loop step must start with an assignment target".to_string(),
+                    self.peek().clone(),
+                    self.peek_span(),
+                ));
+            }
+            for lval in &lhs {
+                if let LVal::V(_) = lval {
+                    return Err(ParserError::UnexpectedToken(
+                        "for loop step must be an assignment, not a declaration".to_string(),
+                        self.peek().clone(),
+                        lval.span(),
+                    ));
+                }
+            }
+
+            self.expect(Token::Equal)?;
+            let rhs = self.parse_sep_list_comma(Token::LBrace, |p| p.parse_expression(0))?;
+            if rhs.is_empty() {
+                return Err(ParserError::UnexpectedToken(
+                    "for loop step needs a right-hand side".to_string(),
+                    self.peek().clone(),
+                    self.peek_span(),
+                ));
+            }
+
+            let span_start = lhs.first().unwrap().span();
+            let span_last = rhs.last().unwrap().span.clone();
+            let stmt = Statement {
+                kind: StatementKind::Assign { lhs, rhs },
+                span: span_start.merge(&span_last),
+            };
+
+            if *self.peek() == Token::Semicolon {
+                self.consume();
+            }
+            Some(stmt)
+        };
+
+        if *self.peek() != Token::LBrace {
+            return Err(ParserError::UnexpectedToken(
+                "a for loop body must be a block".to_string(),
+                self.peek().clone(),
+                self.peek_span(),
+            ));
+        }
+        let body = self.parse_statement()?;
+
+        let mut inner_stmts = vec![body];
+        if let Some(s) = step {
+            inner_stmts.push(s);
+        }
+        let while_body = Statement {
+            kind: StatementKind::Compound(Block { stmts: inner_stmts }),
+            span: span_key.clone(),
+        };
+
+        let while_stmt = Statement {
+            kind: StatementKind::While {
+                guard,
+                body: Box::new(while_body),
+            },
+            span: span_key.clone(),
+        };
+
+        let mut outer_stmts = Vec::new();
+        if let Some(s) = start {
+            outer_stmts.push(s);
+        }
+        outer_stmts.push(while_stmt);
+
+        Ok(Statement {
+            kind: StatementKind::Compound(Block { stmts: outer_stmts }),
             span: span_key,
         })
     }
