@@ -125,7 +125,7 @@ pub enum Token {
     While,
     #[token("for")] // TODO: comments Vale
     For,
-    #[token("do")]  //TODO: comments Vale
+    #[token("do")] //TODO: comments Vale
     Do,
     #[token("int")]
     TInt,
@@ -193,5 +193,29 @@ mod tests {
     fn test_do_keyword() {
         let tok = lex_one("do");
         assert_eq!(tok, Token::Do);
+    }
+
+    #[test] //TODO: comments Vale
+    fn test_dope_is_identifier() {
+        let tok = lex_one("dope");
+        assert_eq!(tok, Token::Var("dope".into()));
+    }
+
+    #[test] //TODO: comments Vale
+    fn test_capital_do_is_identifier() {
+        let tok = lex_one("Do");
+        assert_eq!(tok, Token::Var("Do".into()));
+    }
+
+    #[test] //TODO: comments Vale
+    fn test_forest_is_identifier() {
+        let tok = lex_one("forest");
+        assert_eq!(tok, Token::Var("forest".into()));
+    }
+
+    #[test] //TODO: comments Vale
+    fn test_fort_is_identifier() {
+        let tok = lex_one("fort");
+        assert_eq!(tok, Token::Var("fort".into()));
     }
 }
