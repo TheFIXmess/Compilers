@@ -13,7 +13,7 @@ use logos::Span;
 use crate::types::Type;
 
 /// Binary operators.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum BinOp {
     Add,
     Sub,
@@ -31,7 +31,7 @@ pub enum BinOp {
 }
 
 /// Unary operators.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum UnaryOp {
     /// Logical negation (`!x`).
     Not,
@@ -43,7 +43,7 @@ pub enum UnaryOp {
 ///
 /// Separated from [`Expression`] so that pattern matching on the kind
 /// does not require destructuring the span every time.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum ExpressionKind {
     Var(String),
     Int(i64),
@@ -66,7 +66,7 @@ pub enum ExpressionKind {
 }
 
 /// An expression node with source span information.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Expression {
     pub kind: ExpressionKind,
     pub span: logos::Span,
@@ -76,7 +76,7 @@ pub struct Expression {
 ///
 /// The `dims` field distinguishes scalar from array declarations:
 /// `x: int` has an empty `dims`, while `a: int[3][]` has `dims = [Some(3), None]`.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct VarDeclaration {
     pub name: String,
     /// Optional initializer expression (e.g. the `5` in `x: int = 5`).
@@ -95,7 +95,7 @@ pub struct VarDeclaration {
 /// An assignment can declare new variables and assign to existing ones
 /// in the same statement (multi-assignment), so the LHS is either a
 /// new variable declaration or an assignable expression.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum LVal {
     /// A new variable declaration on the left-hand side (e.g. `x: int` in `x: int = 5`).
     /// Uses [`VarDeclaration`] because the LHS carries type and dimension info.
@@ -114,7 +114,7 @@ impl LVal {
     }
 }
 /// The kinds of a statement, without span information.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum StatementKind {
     /// A local variable or array declaration (e.g. `x: int = 5`).
     // (* We need to keep track of the dimension like c : int[2][] will have Some 2: None *)
@@ -153,14 +153,14 @@ pub enum StatementKind {
 }
 
 /// A statement node with source span information.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Statement {
     pub kind: StatementKind,
     pub span: logos::Span,
 }
 
 /// A sequence of statements, representing the body of a function or a compound statement.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Block {
     pub stmts: Vec<Statement>,
 }

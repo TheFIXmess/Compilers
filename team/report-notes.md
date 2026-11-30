@@ -35,7 +35,7 @@ Who puts the final page together: 🕒 **to decide as a team**.
   longest match).
 
 **Vivi:**
--
+- Both ways to implement the do while have tradeoffs: either repetition or a new variable
 
 **Alexa:**
 -

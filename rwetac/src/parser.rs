@@ -415,6 +415,7 @@ impl<'a> Parser<'a> {
         match self.peek() {
             Token::If => self.parse_if(),
             Token::While => self.parse_while(),
+            Token::Do => self.parse_do_while(),
             Token::Return => self.parse_return(),
             Token::Var(_) | Token::Int(_) => {
                 // could be assignment or declaration or prcedure call.
@@ -624,6 +625,52 @@ impl<'a> Parser<'a> {
         Ok(Statement {
             kind,
             span: span_key,
+        })
+    }
+
+    fn parse_do_while(&mut self) -> PResult<Statement> {
+        let span_key_do = self.expect(Token::Do)?;
+
+        // Unlike parse_while(), we cannot use parse_statement() here
+        // because it expects a semicolon after } unless followed by else.
+        let span_start = self.expect(Token::LBrace)?;
+        let block = self.parse_block()?;
+        let span_end = self.expect(Token::RBrace)?;
+
+        // Consume the optional semicolon inserted by the lexer
+        // if the while keyword is on the next line.
+        if *self.peek() == Token::Semicolon {
+            self.consume();
+        }
+        let span_key_while = self.expect(Token::While)?;
+        let guard = self.parse_expression(0)?;
+        self.expect(Token::Semicolon)?;
+
+        let mut stmts = Vec::new();
+
+        let kind = StatementKind::Compound(Block { stmts: block });
+        let body = Statement {
+            kind,
+            span: span_start.merge(&span_end),
+        };
+
+        // Clone the body so it can be executed once before a normal while loop.
+        stmts.push(body.clone());
+
+        // Create the while loop with the original body.
+        let kind = StatementKind::While { guard, body : Box::new(body) };
+        let while_stmt = Statement {
+            kind,
+            span: span_key_while,
+        };
+        stmts.push(while_stmt);
+
+        // Create a compound statement containing the cloned body and the while loop.
+        let kind = StatementKind::Compound(Block { stmts });
+
+        Ok(Statement {
+            kind,
+            span: span_key_do,
         })
     }
 
