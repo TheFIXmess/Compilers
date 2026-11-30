@@ -416,7 +416,7 @@ impl<'a> Parser<'a> {
             Token::If => self.parse_if(),
             Token::While => self.parse_while(),
             Token::Do => self.parse_do_while(),
-            Token::For => self.parse_for(), //TODO: Vale comments
+            Token::For => self.parse_for(),
             Token::Return => self.parse_return(),
             Token::Var(_) | Token::Int(_) => {
                 // could be assignment or declaration or prcedure call.
@@ -604,16 +604,27 @@ impl<'a> Parser<'a> {
         })
     }
 
+    /// Parses a `for` loop and rewrites it as a `while` loop (desugaring), so the
+    /// later compiler stages never see a `for`:
+    /// `for START; COND; STEP { BODY }` becomes `{ START while COND { { BODY } STEP } }`.
+    /// START and STEP are optional; COND is required.
     fn parse_for(&mut self) -> PResult<Statement> {
         let span_key = self.expect(Token::For)?;
 
+        // START is optional: if the next token is already `;`, there is no START.
         let start = if *self.peek() == Token::Semicolon {
             self.consume();
             None
-        } else if matches!(self.peek(), Token::Var(_)) && self.peek_n(1) == Token::Colon {
+        }
+        // START must declare a new variable, like `i: int = 0`. A declaration
+        // starts with a name followed by `:`, so we check those two tokens before
+        // parsing. Anything else (`i = 0`, `f()`) gets an error at its first token.
+        else if matches!(self.peek(), Token::Var(_)) && self.peek_n(1) == Token::Colon {
             let start_tok = self.peek().clone();
             let start_span = self.peek_span();
             let stmt = self.parse_statement()?;
+            // `a: int, b: int = 1, 2` also starts with a name and `:`, but it declares
+            // two variables, so parse_statement returns it as an Assign, not a LocalDecl.
             if !matches!(&stmt.kind, StatementKind::LocalDecl(_)) {
                 return Err(ParserError::UnexpectedToken(
                     "for loop start must be a single variable declaration".to_string(),
@@ -630,6 +641,8 @@ impl<'a> Parser<'a> {
             ));
         };
 
+        // COND is required: Eta has no `break`, so without a condition the loop
+        // could never stop.
         if *self.peek() == Token::Semicolon {
             return Err(ParserError::UnexpectedToken(
                 "a for loop needs a condition".to_string(),
@@ -640,9 +653,13 @@ impl<'a> Parser<'a> {
         let guard = self.parse_expression(0)?;
         self.expect(Token::Semicolon)?;
 
+        // STEP is optional: if the next token is already the body's `{`, there is no STEP.
         let step = if *self.peek() == Token::LBrace {
             None
         } else {
+            // STEP must change variables that already exist, not declare new ones.
+            // This check catches a declaration at the start (`j: int = 0`); the loop
+            // further down catches one later in the list (`i, j: int = ...`).
             if matches!(self.peek(), Token::Var(_)) && self.peek_n(1) == Token::Colon {
                 return Err(ParserError::UnexpectedToken(
                     "for loop step must be an assignment, not a declaration".to_string(),
@@ -651,7 +668,12 @@ impl<'a> Parser<'a> {
                 ));
             }
 
+            // parse_statement can't read STEP: it expects a statement to end with `;`,
+            // but STEP ends at the body's `{`. So we read the assignment piece by
+            // piece: the targets, then `=`, then the values up to `{`.
             let lhs = self.parse_lvals()?;
+            // If `=` comes first (`= 5`), parse_lvals returns an empty list. Stop
+            // here, because .first().unwrap() below would crash on an empty list.
             if lhs.is_empty() {
                 return Err(ParserError::UnexpectedToken(
                     "for loop step must start with an assignment target".to_string(),
@@ -659,6 +681,8 @@ impl<'a> Parser<'a> {
                     self.peek_span(),
                 ));
             }
+            // A target written as `name: type` is a declaration (LVal::V), not an
+            // existing variable, so it is rejected here.
             for lval in &lhs {
                 if let LVal::V(_) = lval {
                     return Err(ParserError::UnexpectedToken(
@@ -671,6 +695,7 @@ impl<'a> Parser<'a> {
 
             self.expect(Token::Equal)?;
             let rhs = self.parse_sep_list_comma(Token::LBrace, |p| p.parse_expression(0))?;
+            // Same check for the values: with `i = {`, this list is empty.
             if rhs.is_empty() {
                 return Err(ParserError::UnexpectedToken(
                     "for loop step needs a right-hand side".to_string(),
@@ -679,6 +704,7 @@ impl<'a> Parser<'a> {
                 ));
             }
 
+            // unwrap() is safe here: both lists were checked to be non-empty above.
             let span_start = lhs.first().unwrap().span();
             let span_last = rhs.last().unwrap().span.clone();
             let stmt = Statement {
@@ -686,12 +712,16 @@ impl<'a> Parser<'a> {
                 span: span_start.merge(&span_last),
             };
 
+            // If `{` is on the next line, the lexer adds a `;` after STEP.
+            // Skip it, as parse_while does after its condition.
             if *self.peek() == Token::Semicolon {
                 self.consume();
             }
             Some(stmt)
         };
 
+        // The body must be a block `{ ... }`. Checking here gives a clearer error
+        // than the one parse_statement would give.
         if *self.peek() != Token::LBrace {
             return Err(ParserError::UnexpectedToken(
                 "a for loop body must be a block".to_string(),
@@ -701,10 +731,17 @@ impl<'a> Parser<'a> {
         }
         let body = self.parse_statement()?;
 
+        // Build the result: { START while COND { { BODY } STEP } }
+        // STEP goes after the body block, not inside it. Every block opens a new
+        // scope, so if the body declared its own `i`, a STEP inside the body would
+        // change that `i` instead of the loop's `i`.
         let mut inner_stmts = vec![body];
         if let Some(s) = step {
             inner_stmts.push(s);
         }
+        // The nodes built here are not written in the source code, so they have no
+        // position of their own. They get the position of the `for` keyword, as in
+        // parse_while and parse_do_while.
         let while_body = Statement {
             kind: StatementKind::Compound(Block { stmts: inner_stmts }),
             span: span_key.clone(),

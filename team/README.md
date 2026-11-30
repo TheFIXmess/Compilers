@@ -26,7 +26,7 @@
 
 > [!TIP]
 > ### We rewrite the new loops inside the parser.
-> - Only two files of the compiler change: `rwetac/src/token.rs` and `rwetac/src/parser.rs`.
+> - Only three files of the compiler change: `rwetac/src/token.rs`, `rwetac/src/parser.rs`, and `rwetac/src/ast.rs` (only `#[derive(Clone)]`, which Vivi's `do/while` needs to copy the body).
 > - Every later part of the compiler (resolver, typechecker, code generation) stays exactly as the professor wrote it.
 > - The other option (a separate rewriting step) goes in the report as "alternative we considered".
 
@@ -35,30 +35,28 @@
 ## 💡 Extra ideas
 
 > [!NOTE]
-> These are **proposals**, not requirements. We decide together which ones we
-> do. Status: 🕒 **Pending** = still to discuss · ✅ **Approved** = we're doing it · ❌ **Dropped**
+> We voted on these on 29/11: **all approved**. Status: 🕒 **Pending** = still to discuss · ✅ **Approved** = we're doing it · ❌ **Dropped**
 
-**💡 1. The rewrite is exact** · 🕒 Pending · 🧡 $\color{orange}\textbf{Alexa}$ with 🩷 $\color{magenta}\textbf{Vale}$
+**💡 1. The rewrite is exact** · ✅ Approved · 🧡 $\color{orange}\textbf{Alexa}$ with 🩷 $\color{magenta}\textbf{Vale}$
 We write the same small program twice: once with our new `for`, once by hand
 with `{ }` and `while`, in exactly the shape our rewrite produces. Then we ask
 the compiler to show its internal translation of both (`--wtac`). If the two
 are identical, we've **proven** our `for` becomes exactly the `while` we planned.
 
-**💡 2. Count how many times the condition is checked** · 🕒 Pending · 💚 $\color{teal}\textbf{Vivi}$ with 🧡 $\color{orange}\textbf{Alexa}$
+**💡 2. Count how many times the condition is checked** · ✅ Approved · 💚 $\color{teal}\textbf{Vivi}$ with 🧡 $\color{orange}\textbf{Alexa}$
 The loop condition calls a small function that adds 1 to a counter every time
 it's called. When the body runs 3 times, a `do/while` must check the condition
 **exactly 3 times** (a normal `while` checks it 4 times: once more at the start).
 This proves `do/while` never checks the condition before the first round,
 which is the most likely place for a bug.
 
-**💡 3. Errors point at the right place** · 🕒 Pending · 🩷 $\color{magenta}\textbf{Vale}$ for `for`, 💚 $\color{teal}\textbf{Vivi}$ for `do/while`
+**💡 3. Errors point at the right place** · ✅ Approved · 🩷 $\color{magenta}\textbf{Vale}$ for `for`, 💚 $\color{teal}\textbf{Vivi}$ for `do/while`
 When someone writes a broken loop, for example `for i: int = 0; 5; i = i + 1 { }`
 (5 isn't true or false), the error must point at the `5`, at the right line
 and column of the user's code. It also gives us a head start on Assignment 2,
 which is all about error messages.
 
-**💡 4. Leave out the start or the step in `for`** · 🕒 Pending · 🩷 $\color{magenta}\textbf{Vale}$, tests by 🧡 $\color{orange}\textbf{Alexa}$ · *only if there's time*
-Accept loops like `for ; i < n; { }` when the variable already exists. The
+**💡 4. Leave out the start or the step in `for`** · ✅ Approved, done in the code · 🩷 $\color{magenta}\textbf{Vale}$, tests by 🧡 $\color{orange}\textbf{Alexa}$Accept loops like `for ; i < n; { }` when the variable already exists. The
 condition stays required: Eta has no `break`, so without a condition the
 loop would never stop.
 
@@ -80,6 +78,8 @@ loop would never stop.
    $\color{green}\textbf{ALWAYS}$ check `git status` before every commit.
 6. $\color{red}\textbf{DON'T}$ run `cargo fmt` on the whole project: it rewrites 13 of the professor's
    files that we never touched. To tidy only your file: `rustfmt rwetac/src/parser.rs`.
+   ⚠️ On `parser.rs` this also reformats one of Vivi's lines (`body : Box::new(body)`), so
+   check `git diff` afterwards and keep only your own changes.
 7. Before opening a pull request, `cargo test --workspace` $\color{green}\textbf{MUST}$ be all green.
 8. **Pull requests:** 🩷 Vale (repo maintainer) reviews and merges 💚 Vivi's and
    🧡 Alexa's. Vivi or Alexa takes a quick look at Vale's. No answer within a few
@@ -99,6 +99,7 @@ loop would never stop.
 | What | Where |
 |---|---|
 | 📌 Team decisions and tasks | GitHub → **Issues** tab |
+| 📏 Final loop rules (what must work, what must fail) | `decisions.md` in this folder |
 | 📘 Your personal guide | this folder: `vale.md`, `vivi.md`, `alexa.md` |
 | 📝 Things to put in the report | `report-notes.md` (everyone adds to it) |
 

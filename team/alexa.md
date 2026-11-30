@@ -57,7 +57,12 @@ and checks that `main` returns 10. `main` must return an `int`.
 
 ## 📏 2. The `for` rules (so your examples match our code)
 
-The only accepted shape:
+> [!IMPORTANT]
+> ⚠️ **Updated 30/11:** the rules changed after the vote (idea 4) and the code.
+> The full final rules for **both** loops, with the exact error messages, are in
+> [decisions.md](decisions.md). This table is the short version.
+
+The shape:
 ```
 for  START ;  CONDITION ;  STEP  {
     BODY
@@ -66,13 +71,13 @@ for  START ;  CONDITION ;  STEP  {
 
 | Rule | ✅ Accepted | ❌ Rejected |
 |---|---|---|
-| **START** must create a **new** variable | `for i: int = 0; ...` | `for i = 0; ...` (reusing an existing `i`) |
-| **CONDITION** must be true/false | `... ; i < 3; ...` | `... ; 5; ...` |
-| **STEP** is **one** assignment | `... ; i = i + 1 {` | `... ; i, j = i + 1, j - 1 {` |
-| All **3 parts** are required | `for i: int = 0; i < 3; i = i + 1 { }` | `for ; i < 3; { }` |
+| **START** creates **one new** variable, or is **empty** | `for i: int = 0; ...` · `for i: int; ...` · `for ; i < 3; ...` | `for i = 0; ...` (reusing an existing `i`) · `for a: int, b: int = 1, 2; ...` |
+| **CONDITION** is **required** and must be true/false | `... ; i < 3; ...` | `... ; 5; ...` · `for i: int = 0; ; i = i + 1 { }` |
+| **STEP** is an assignment (also several at once), or **empty** | `... ; i = i + 1 {` · `... ; i, j = i + 1, j - 1 {` · `for i: int = 0; i < 3; { ... }` | `... ; j: int = 0 {` (a declaration) |
 | **No parentheses** around the header | `for i: int = 0; i < 3; i = i + 1 { }` | `for (i: int = 0; i < 3; i = i + 1) { }` |
 | A **line break** before `{` is fine | `for i: int = 0; i < 3; i = i + 1` ⏎ `{ }` | |
-| An **empty body** is fine | `{ }` | |
+| The body must be a block; an **empty body** is fine | `{ }` | a body without `{ }` |
+| A body that **always** returns | `if i == 2 { return i; }` inside a multi-line body (conditional `return` is fine) | `{ return 7; }` (known limitation, also for `do/while`) |
 | The variable **disappears** after the loop | | using `i` after the loop's `}` is an error |
 
 ---
@@ -122,7 +127,9 @@ for i: int = 0; i < 3; i = i + 1 {
 
 > [!CAUTION]
 > ❗ Put every statement on **its own line**. A one-liner like `{ total = total + i }`
-> fails, because the compiler only adds the hidden `;` at a line break.
+> fails, because the compiler only adds the hidden `;` at a line break. This is true
+> for **every** loop, including the professor's `while`. On one line, write
+> `{ total = total + i; }`.
 
 ---
 
@@ -145,7 +152,7 @@ it. Install the tool once with `cargo install cargo-insta`, then run
 |---|---|
 | Which 6 programs exactly? | The table above is a suggestion. Each one should test **a different thing** |
 | Which broken programs? | Which mistakes would a real person make with `for` and `do/while`? |
-| The `do/while` cases | Ask 💚 Vivi what she decided (parentheses? `}` and `while` on different lines?) |
+| The `do/while` cases | 💚 Vivi's decisions are in section 2 of [decisions.md](decisions.md) |
 | How to show results in the report | A table? Before → after? |
 
 ---
@@ -171,16 +178,16 @@ cargo test -p runtime --test compiler_tests      runs only the examples
 
 ---
 
-## 💡 7. Extra ideas · 🕒 *pending team approval*
+## 💡 7. Extra ideas · ✅ *approved 29/11*
 
 - 💡 **Idea 1:** a `for` program and its hand-written version (section 3) give the same `--wtac` output → proof our rewrite is exact
 - 💡 **Idea 2** with 💚 Vivi: a global counter counts how many times the loop condition is called. Body runs 3 times → 3 checks for `do/while`
-- 💡 **The `return` limitation** with 💚 Vivi: a function whose only `return` is inside a `do` body. What happens?
+- 💡 **The `return` limitation** (already tested, see [decisions.md](decisions.md)): a body that always returns, in `for` or `do/while`, gives "This statement always returns…". One broken program for each loop shows it.
 - 💡 **Before → after table** for the report
 
 ## 📝 8. Report · 🕒 *to decide as a team*
 - Who puts the final page together is **not decided yet**
-- Your parts: the tests, the examples' results, and whichever extra ideas we approve
+- Your parts: the tests, the examples' results, and the evidence for the approved extra ideas
 
 ## ✅ 9. Done when
 - [ ] 6 examples pass

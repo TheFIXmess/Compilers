@@ -41,34 +41,36 @@ Our plan PDF suggests a hidden yes/no variable (a "flag"):
 - `#do0` can't clash with user names, because Eta names can't contain `#`.
 
 > [!NOTE]
-> It's a suggestion. You can use it, change it, or choose something else.
-> Just be ready to explain **why** in the report.
+> ✅ **Final choice (Vivi):** not the flag, but the **copy** version: the body is
+> written once before a normal `while` (`{ { BODY } while GUARD { BODY } }`).
+> No hidden variable is needed; the output gets bigger, but not slower.
 
 ---
 
-## 📍 3. Where your code goes (agreed with 🩷 Vale)
+## 📍 3. Where your code is (merged in PR #12)
 
 | What | Where |
 |---|---|
-| Your line `Token::Do => ...` | in `parse_statement`, right **after** the `Token::Return` line |
-| Your function | at the **end of the file**, after `parse_string_literal`, but **before the very last `}`** (that `}` closes `impl Parser`, and all parser functions must be inside it) |
+| Your line `Token::Do => ...` | in `parse_statement`, right **after** the `Token::While` line |
+| Your function `parse_do_while` | right **after** `parse_if` |
+| `#[derive(Clone)]` on the tree types | `rwetac/src/ast.rs` (needed to copy the body) |
 
 `Token::Do` already exists in `token.rs`.
 
 ---
 
-## 🤔 4. You decide
+## 🤔 4. Your decisions ✅
 
-| Question | Things to think about |
+| Question | Decision |
 |---|---|
-| Which rewrite shape? | The flag version above, or another one. What does each cost? |
-| Must the guard have parentheses `while (e)`? | The assignment writes them, but Eta's `while` doesn't need them |
-| Can `}` and `while` be on **different lines**? | The lexer then adds a hidden `;` after the `}` |
-| How do you name the hidden variable? | One fixed name, or a counter (`#do0`, `#do1`, …)? What about a `do` inside a `do`? |
-| `return` inside the body | Write it down as a known limitation, or handle it? (decide with 🧡 Alexa) |
-| Positions (spans) for the new tree pieces | Which part of the user's code should an error point at? |
+| Which rewrite shape? | The copy version (see section 2) |
+| Must the guard have parentheses `while (e)`? | No, but they're allowed: `while (i < 3)` and `while i < 3` both work |
+| Can `}` and `while` be on **different lines**? | Yes. `} ; while` with a typed `;` is also accepted, like `} ; else` |
+| How do you name the hidden variable? | Not needed with the copy version |
+| `return` inside the body | Known limitation, documented: a body that **always** returns is rejected ("always returns"); a conditional `return` works |
+| Positions (spans) for the new tree pieces | The `do` keyword for the outer block, the `while` keyword for the `while`; a bad guard points at the guard itself |
 
-Write your decisions in the issue for your part, so 🧡 Alexa can test them.
+All of these are also in the decisions file, so 🧡 Alexa can test them.
 
 ---
 
@@ -77,7 +79,6 @@ Write your decisions in the issue for your part, so 🧡 Alexa can test them.
 > [!CAUTION]
 > - ❗ **`} while` on the same line:** the normal code that reads a `{ ... }` block expects a `;` after the `}` (unless `else` follows), but `} while` has none. So the usual block reading can't be reused unchanged.
 > - ❗ **Don't combine a flag with `|`:** in this compiler, `|` (or) **always** evaluates both sides, so the guard would run before the first round.
-> - ❗ **Check the hidden name survives:** compile a `do/while` all the way to `.wat` and run it.
 > - ❗ **`return` inside the body:** the typechecker treats every `while` as "might not run", so a function whose only `return` is inside a `do` body may be rejected.
 
 ---
@@ -93,7 +94,7 @@ Write your decisions in the issue for your part, so 🧡 Alexa can test them.
 
 ---
 
-## 💡 7. Extra ideas · 🕒 *pending team approval*
+## 💡 7. Extra ideas · ✅ *approved 29/11*
 
 - 💡 **Idea 2** with 🧡 Alexa: the condition calls a function that counts its calls. For a body that runs 3 times, the condition must be checked exactly 3 times.
 - 💡 **Idea 3:** a broken `do/while` gives an error at the right place in the user's code.
