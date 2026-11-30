@@ -123,9 +123,9 @@ pub enum Token {
     Else,
     #[token("while")]
     While,
-    #[token("for")] // TODO: comments Vale
+    #[token("for")]
     For,
-    #[token("do")]  //TODO: comments Vale
+    #[token("do")]
     Do,
     #[token("int")]
     TInt,
@@ -183,15 +183,45 @@ mod tests {
         assert_eq!(tok, Token::StringLiteral("A".into()));
     }
 
-    #[test] //TODO: comments Vale
+    #[test]
     fn test_for_keyword() {
+        // `for` lexes as the keyword, not as a variable.
         let tok = lex_one("for");
         assert_eq!(tok, Token::For);
     }
 
-    #[test] //TODO: comments Vale
+    #[test]
     fn test_do_keyword() {
+        // `do` lexes as the keyword, not as a variable.
         let tok = lex_one("do");
         assert_eq!(tok, Token::Do);
+    }
+
+    #[test]
+    fn test_dope_is_identifier() {
+        // A word that only starts with a keyword stays one identifier (longest match).
+        let tok = lex_one("dope");
+        assert_eq!(tok, Token::Var("dope".into()));
+    }
+
+    #[test]
+    fn test_capital_do_is_identifier() {
+        // Keyword matching is case-sensitive: `Do` is a variable, not the keyword.
+        let tok = lex_one("Do");
+        assert_eq!(tok, Token::Var("Do".into()));
+    }
+
+    #[test]
+    fn test_forest_is_identifier() {
+        // Same property as dope: prefix words stay identifiers.
+        let tok = lex_one("forest");
+        assert_eq!(tok, Token::Var("forest".into()));
+    }
+
+    #[test]
+    fn test_fort_is_identifier() {
+        // Same property as dope: prefix words stay identifiers.
+        let tok = lex_one("fort");
+        assert_eq!(tok, Token::Var("fort".into()));
     }
 }

@@ -14,12 +14,13 @@ Who puts the final page together: 🕒 **to decide as a team**.
 | Tests: the 6 examples, broken programs | Alexa |
 | Lessons learned | everyone |
 
-## Ideas for the report · 🕒 *pending team approval* (see the extra ideas in README)
+## Ideas for the report · ✅ *approved 29/11* (see the extra ideas in README)
 - [ ] Before → after table (each loop next to the `while` it becomes)
 - [ ] Idea 1 result: `for` = hand-written `while`
 - [ ] Idea 2 table: condition checks per loop
 - [ ] Idea 3: one broken program and its error at the right line/column
-- [ ] The `do/while` + `return` limitation, and why desugaring causes it
+- [ ] The `return` limitation (a body that always returns is rejected) for
+      both `do/while` and `for`, and why desugaring causes it
 - [ ] The alternative we considered: a separate rewriting step (cleaner
       split, closer to how real compilers work, but it changes the resolver,
       typechecker and code generator)
@@ -31,8 +32,8 @@ Who puts the final page together: 🕒 **to decide as a team**.
   into `\r\n`, and the compiler's lexer can't read `\r`. It silently stops and
   reports a confusing "Expected RBrace". Fixed for everyone with a
   `.gitattributes` file.
-- Keywords vs variable names: `do` must not break `done` (the lexer takes the
-  longest match).
+- Keywords vs variable names: `do` must not break `dope` or `done` (the lexer
+  takes the longest match).
 
 **Vivi:**
 - Both ways to implement the do while have tradeoffs: either repetition or a new variable
