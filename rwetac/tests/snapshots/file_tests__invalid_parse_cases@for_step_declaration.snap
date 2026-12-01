@@ -1,0 +1,5 @@
+---
+source: rwetac/tests/file_tests.rs
+expression: out
+---
+Failure: Unexpected Token Var("j")! Message: for loop step must be an assignment, not a declaration

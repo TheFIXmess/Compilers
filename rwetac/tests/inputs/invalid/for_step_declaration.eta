@@ -1,0 +1,8 @@
+// Program broken on purpose: the step declares a new variable. The step should update the loop variable. A new variable would be useless.
+main() : int {
+    total : int = 0
+    for i : int = 0; i < 5; j : int = 0 {
+        total = total + i
+    }
+    return total
+}

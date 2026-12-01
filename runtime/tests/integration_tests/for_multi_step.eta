@@ -1,0 +1,13 @@
+// This tests how the FOR step can change several variables at a time, separated by comma.
+// EXPECT: 6
+// round 1 (i=0): j = 2
+// round 2 (i=1): j = 4
+// round 3 (i=2): j = 6
+// now i=3, 3 < 3 is false, the loop stops
+main() : int {
+    j : int = 0
+    for i : int = 0; i < 3; i, j = i + 1, j + 2 {
+
+    }
+    return j
+}

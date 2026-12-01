@@ -1,4 +1,3 @@
-
 // This test checks if the compiler handles the for loop correctly.
 // EXPECT: 10
 // Explanation: 1st iter: i = 0, total = 0 + 0 ; 2nd: i=1, total = 0 + 1 = 1; 3rd: i=2 total = 1+2 = 3; 4th: i=3, total = 3 + 3 = 6; 5th: i=4, total = 6 + 4 = 10 ; returns total = 10
