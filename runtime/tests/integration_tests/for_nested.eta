@@ -1,0 +1,12 @@
+// This test checks that a nested for (a for loop inside a for loop) works. It demonstrates that the variables from these 2 for loops, inner and outer, don't mix up. The inner loop restarts, once it's done its 2 full rounds, at every round of the outer loop. 
+// EXPECT: 6
+// Explanation: Outer for: i = 0; Inner for: 1st: j = 0, total = 1; 2nd: j=1, total = 2; Outer for: i = 1; Inner for: 1st: j = 0, total = 3, 2nd: j = 1, total = 4; Outer for: i = 2; Inner for: j = 0, total = 5; 2nd: j = 1, total = 6
+main() : int {
+    total : int = 0
+    for i : int = 0; i < 3; i = i + 1 {
+        for j : int = 0; j < 2; j = j + 1 {
+            total = total + 1
+        }
+    }
+    return total
+}
