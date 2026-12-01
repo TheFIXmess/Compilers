@@ -1,0 +1,8 @@
+// Program broken on purpose: the body always returns from its first run. This must fail because if it doesn't the code after the body is not reached. Eta does not allow unreachable code. 
+main() : int {
+    total : int = 0
+    do {
+        return 7
+    } while (total < 5)
+    return total
+}

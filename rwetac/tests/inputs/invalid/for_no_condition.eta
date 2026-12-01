@@ -1,0 +1,8 @@
+// This program is broken on purpose: the FOR loop has no condition. Because Eta has no break the loop could never stop, so this must not be accepted.
+main() : int {
+    total : int = 0
+    for i : int = 0; ; i = i + 1 {
+        total = total + i
+    }
+    return total
+}

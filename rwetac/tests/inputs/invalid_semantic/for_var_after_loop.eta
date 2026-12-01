@@ -1,0 +1,8 @@
+// Program broken on purpose: i is used after the loop ends. It must fail because i was created inside the FOR loop so it should exist only inside the loop.
+main() : int {
+    total : int = 0
+    for i : int = 0; i < 5; i = i + 1 {
+        total = total + i
+    }
+    return i
+}

@@ -1,0 +1,10 @@
+// This test checks if the for loop executes correctly in case the initial condition is false 
+// EXPECT: 0
+// Explaination: i = 0, and 0<0 is false so the compiler returns total immediatelly which is 0.
+main() : int {
+    total : int = 0
+    for i : int = 0; i < 0; i = i + 1 {
+        total = total + i
+    }
+    return total
+}

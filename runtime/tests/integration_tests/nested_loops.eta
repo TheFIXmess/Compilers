@@ -1,0 +1,19 @@
+// This tests if mixing a for loop with a do..while is handled correctly by the compiler. It is. It also checks the shadowing which holds because the final result is calculeated with the initially declared x = 3 and not x = 30. 
+// EXPECT: 9
+// Explanation: FOR: i = 0, y = 0, DO: total = 1, y = 1, check: true; total = 2, y = 2, check: false;
+// FOR: i = 1, y = 0, DO: total = 3, y = 1, check: true; total = 4, y = 2 check: false;
+// FOR: i = 2, y = 0, DO: total = 5, y = 1, check: true; total = 6, y = 2 check: false;
+// FOR: i = 3; 3 < 3 false, returns total + x = 6 + 3 = 9
+main() : int {
+    total : int = 0
+    x : int = 3
+    for i : int = 0; i < 3; i = i + 1 {
+        y : int = 0
+        do {
+            total = total + 1
+            y = y + 1
+        } while (y < 2)
+        x : int = 30
+    }
+    return total + x
+}

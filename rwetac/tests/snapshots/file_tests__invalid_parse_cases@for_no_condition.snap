@@ -1,0 +1,5 @@
+---
+source: rwetac/tests/file_tests.rs
+expression: out
+---
+Failure: Unexpected Token Semicolon! Message: a for loop needs a condition

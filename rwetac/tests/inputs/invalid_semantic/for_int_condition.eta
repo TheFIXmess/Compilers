@@ -1,0 +1,8 @@
+// Program broken on purpose: a number is not a valid boolean condition. FOR has 5 as the boolean condition which should not be accepted by the compiler, because that condition must have a boolean type, not integer.
+main() : int {
+    total : int = 0
+    for i : int = 0; 5; i = i + 1 {
+        total = total + i
+    }
+    return total
+}
