@@ -1,0 +1,8 @@
+// This program is broken on purpose: the DO..WHILE misses the while part. The compiler must refuse this version beacuse without while it doesnt know what condition to check.
+main() : int {
+    total : int = 0
+    do {
+        total = total + 1
+    } 
+    return total
+}
