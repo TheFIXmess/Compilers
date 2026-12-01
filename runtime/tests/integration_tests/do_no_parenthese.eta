@@ -1,0 +1,9 @@
+// This shows that the program works well without the parentheses around the do/while condition. They are optional.
+// EXPECT: 5
+main() : int {
+    total : int = 0
+    do {
+        total = total + 1
+    } while total < 5
+    return total
+}

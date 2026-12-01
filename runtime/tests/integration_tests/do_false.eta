@@ -1,4 +1,4 @@
-//This test checks if the do..while is correctly handled. Specifically it checks if the body runs at least once.
+// This test checks if the do..while is correctly handled. Specifically it checks if the body runs at least once.
 // EXPECT: 1
 // total = 1, check: false, then returns total = 1
 main() : int {

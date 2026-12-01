@@ -1,4 +1,4 @@
-// This tests if mixing a for loop with a do..while is handled correctly by the compiler. It is. It also checks the shadowing which holds because the final result is calculeated with the initially declared x = 3 and not x = 30. 
+// This tests if mixing a for loop with a do..while is handled correctly by the compiler. It also checks the shadowing which holds because the final result is calculated with the initially declared x = 3 and not x = 30. 
 // EXPECT: 9
 // Explanation: FOR: i = 0, y = 0, DO: total = 1, y = 1, check: true; total = 2, y = 2, check: false;
 // FOR: i = 1, y = 0, DO: total = 3, y = 1, check: true; total = 4, y = 2 check: false;
